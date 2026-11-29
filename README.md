@@ -1,2 +1,0 @@
-# RussianLocalization
-RussianLocalization
