@@ -1,0 +1,9 @@
+{
+  "name": "RussianLocalization",
+  "version_number": "0.2.0",
+  "website_url": "https://github.com/LEVpauk/RussianLocalization",
+  "description": "Russian translation for ROUNDS and its mods, with a Cyrillic font.",
+  "dependencies": [
+    "BepInEx-BepInExPack_ROUNDS-5.4.1901"
+  ]
+}
