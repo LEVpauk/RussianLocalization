@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>RussianLocalization</AssemblyName>
+    <DebugType>none</DebugType>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <!-- tools\BuildBundle.cs нужен только редактору Unity, в мод он не входит -->
+  <ItemGroup>
+    <Compile Remove="tools\**" />
+    <Compile Remove="dist\**" />
+  </ItemGroup>
+
+  <!-- 1. Личные настройки разработчика (не попадают на GitHub) -->
+  <Import Project="RussianLocalization.local.props" Condition="Exists('RussianLocalization.local.props')" />
+
+  <!-- 2. Автоопределение папки игры -->
+  <PropertyGroup Condition="'$(GameDir)' == ''">
+    <GameDir Condition="Exists('C:\Program Files (x86)\Steam\steamapps\common\ROUNDS\ROUNDS_Data')">C:\Program Files (x86)\Steam\steamapps\common\ROUNDS</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And Exists('D:\SteamLibrary\steamapps\common\ROUNDS\ROUNDS_Data')">D:\SteamLibrary\steamapps\common\ROUNDS</GameDir>
+    <GameDir Condition="'$(GameDir)' == '' And Exists('D:\Steam\steamapps\common\ROUNDS\ROUNDS_Data')">D:\Steam\steamapps\common\ROUNDS</GameDir>
+  </PropertyGroup>
+
+  <!-- 3. Автоопределение BepInEx\core -->
+  <PropertyGroup Condition="'$(BepInExCore)' == ''">
+    <BepInExCore Condition="Exists('$(AppData)\r2modmanPlus-local\ROUNDS\profiles\Default\BepInEx\core\BepInEx.dll')">$(AppData)\r2modmanPlus-local\ROUNDS\profiles\Default\BepInEx\core</BepInExCore>
+    <BepInExCore Condition="'$(BepInExCore)' == '' And Exists('$(AppData)\r2modmanPlus-local\ROUNDS\profiles\test\BepInEx\core\BepInEx.dll')">$(AppData)\r2modmanPlus-local\ROUNDS\profiles\test\BepInEx\core</BepInExCore>
+    <BepInExCore Condition="'$(BepInExCore)' == '' And Exists('$(GameDir)\BepInEx\core\BepInEx.dll')">$(GameDir)\BepInEx\core</BepInExCore>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Managed>$(GameDir)\ROUNDS_Data\Managed</Managed>
+  </PropertyGroup>
+
+  <!-- 4. Понятная ошибка, если пути не найдены -->
+  <Target Name="CheckPaths" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(GameDir)' == '' Or !Exists('$(Managed)\Assembly-CSharp.dll')"
+           Text="ROUNDS folder not found. Use: dotnet build -c Release -p:GameDir=&quot;D:\...\ROUNDS&quot; or create RussianLocalization.local.props" />
+    <Error Condition="'$(BepInExCore)' == '' Or !Exists('$(BepInExCore)\BepInEx.dll')"
+           Text="BepInEx\core not found. Use: -p:BepInExCore=&quot;...\BepInEx\core&quot; or create RussianLocalization.local.props" />
+  </Target>
+
+  <!-- Private=false: DLL игры не копируются в папку сборки (их нельзя публиковать) -->
+  <ItemGroup>
+    <Reference Include="BepInEx"><HintPath>$(BepInExCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(BepInExCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>$(Managed)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>$(Managed)\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextCoreModule"><HintPath>$(Managed)\UnityEngine.TextCoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(Managed)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
