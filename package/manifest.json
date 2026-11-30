@@ -1,6 +1,6 @@
 {
   "name": "RussianLocalization",
-  "version_number": "0.2.0",
+  "version_number": "0.2.3",
   "website_url": "https://github.com/LEVpauk/RussianLocalization",
   "description": "Russian translation for ROUNDS and its mods, with a Cyrillic font.",
   "dependencies": [
