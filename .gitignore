@@ -4,3 +4,7 @@ dist/
 .vs/
 *.pdb
 missing.txt
+*.ttf
+/RussianLocalization.dll
+/russianlocalization
+/ru.txt
