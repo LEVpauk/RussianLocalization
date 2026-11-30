@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using TMPro;
 using UnityEngine;
@@ -69,5 +70,24 @@ internal static class FontFix
 
         text.font = f;
         text.fontSharedMaterial = f.material;
+    }
+
+    // Добавляет русский шрифт как запасной к шрифту текста: так кириллица рисуется
+    // даже там, где игра или другой мод сменили шрифт и вместо букв были квадраты.
+    internal static void EnsureFallback(TMP_Text text)
+    {
+        if (text == null) return;
+        TMP_FontAsset ru = Get();
+        TMP_FontAsset f = text.font;
+        if (ru == null || f == null || f == ru) return;
+
+        if (f.fallbackFontAssetTable == null)
+            f.fallbackFontAssetTable = new List<TMP_FontAsset>();
+
+        if (!f.fallbackFontAssetTable.Contains(ru))
+        {
+            f.fallbackFontAssetTable.Add(ru);
+            text.ForceMeshUpdate();
+        }
     }
 }

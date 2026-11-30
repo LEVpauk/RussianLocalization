@@ -14,7 +14,7 @@ public class RussianLocalization : BaseUnityPlugin
 {
     public const string PluginGuid = "ru.localization.rounds";
     public const string PluginName = "ROUNDS Russian";
-    public const string PluginVersion = "0.2.0";
+    public const string PluginVersion = "0.2.3";
 
     internal static readonly Dictionary<string, string> Dict = new Dictionary<string, string>();
     internal static readonly HashSet<string> Missing = new HashSet<string>();
@@ -24,6 +24,11 @@ public class RussianLocalization : BaseUnityPlugin
     internal static string Dir;
     // Папка BepInEx\config\RussianLocalization: сюда пишутся missing.txt и читается ru_user.txt.
     internal static string UserDir;
+
+    // Настройки подгонки карточек (раздел [Cards] в ru.localization.rounds.cfg).
+    internal static float StatFontScale = 0.75f;
+    internal static int DescMaxLines = 3;
+    internal static bool DebugCards;
 
     private static bool collectMissing;
     private static bool dirty;
@@ -47,6 +52,16 @@ public class RussianLocalization : BaseUnityPlugin
             "General", "CollectMissing", false,
             "true = записывать непереведённые строки в BepInEx\\config\\RussianLocalization\\missing.txt (для переводчиков).").Value;
 
+        StatFontScale = Config.Bind(
+            "Cards", "StatFontScale", 0.75f,
+            "Во сколько раз уменьшить строки характеристик на карточках (1 = не менять). Если строки всё ещё налезают, поставьте меньше, например 0.65.").Value;
+        DescMaxLines = Config.Bind(
+            "Cards", "DescMaxLines", 3,
+            "Максимум строк в описании карты. Если описание длиннее, шрифт уменьшается, пока оно не влезет.").Value;
+        DebugCards = Config.Bind(
+            "Cards", "DebugCards", false,
+            "true = писать в лог размеры надписей на карточках (для поиска причин налезания).").Value;
+
         LoadDictionary(Path.Combine(Dir, "ru.txt"), true);
         LoadDictionary(Path.Combine(UserDir, "ru_user.txt"), false); // свои правки поверх основного перевода
 
@@ -67,6 +82,11 @@ public class RussianLocalization : BaseUnityPlugin
             if (inTag)
             {
                 if (c == '>') inTag = false;
+                continue;
+            }
+            if (c == '\\' && i + 1 < line.Length && line[i + 1] == '=')
+            {
+                i++; // \= внутри ключа - обычный знак равенства
                 continue;
             }
             if (c == '<' && i + 1 < line.Length && (char.IsLetter(line[i + 1]) || line[i + 1] == '/'))
@@ -97,8 +117,8 @@ public class RussianLocalization : BaseUnityPlugin
             if (eq <= 0) continue;
 
             // \n в файле означает перенос строки.
-            string key = line.Substring(0, eq).Replace("\\n", "\n");
-            string val = line.Substring(eq + 1).Replace("\\n", "\n");
+            string key = line.Substring(0, eq).Replace("\\n", "\n").Replace("\\=", "=");
+            string val = line.Substring(eq + 1).Replace("\\n", "\n").Replace("\\=", "=");
             Dict[key] = val;
         }
     }
@@ -219,11 +239,21 @@ public class RussianLocalization : BaseUnityPlugin
         if (Time.unscaledTime < nextScan) return;
         nextScan = Time.unscaledTime + 0.5f;
 
+        CardFix.BeginPass();
+
         // Надписи, которые заданы в сцене заранее, сеттер text не вызывают, поэтому проверяем их тут.
         foreach (TMP_Text t in FindObjectsOfType<TMP_Text>())
         {
             string s = t.text;
-            if (string.IsNullOrEmpty(s) || FontFix.HasCyrillic(s)) continue;
+            if (string.IsNullOrEmpty(s)) continue;
+
+            // Уже русский текст: следим, чтобы у его шрифта были кириллические символы.
+            if (FontFix.HasCyrillic(s))
+            {
+                FontFix.EnsureFallback(t);
+                CardFix.Process(t);
+                continue;
+            }
 
             if (TryTranslate(s, out string ru))
             {
