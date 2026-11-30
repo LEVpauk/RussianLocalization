@@ -16,7 +16,13 @@
 Создайте `BepInEx/config/RussianLocalization/ru_user.txt` (формат `оригинал=перевод`, `\n` = перенос строки). Эти строки перекрывают основной перевод и не пропадают при обновлении.
 
 ## Помочь с переводом
-В `BepInEx/config/RussianLocalization/RussianLocalization.cfg` поставьте `CollectMissing = true`. После игры в `missing.txt` окажутся все непереведённые строки.
+В `BepInEx/config/ru.localization.rounds.cfg` поставьте `CollectMissing = true`. После игры в `missing.txt` окажутся все непереведённые строки.
+
+## Настройки карточек
+В `BepInEx/config/ru.localization.rounds.cfg`, раздел `[Cards]`:
+- `StatFontScale` (по умолчанию 0.75): размер строк характеристик на карточках. Если строки налезают, поставьте меньше, например 0.65.
+- `DescMaxLines` (по умолчанию 3): максимум строк в описании карты, длинное описание уменьшается.
+- `DebugCards`: `true` пишет в лог размеры надписей на карточках.
 
 ## Лицензии
 Шрифт Noto Sans: SIL Open Font License 1.1 (см. OFL.txt).
